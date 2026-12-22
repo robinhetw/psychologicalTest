@@ -1,15 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant-TW" class="quizPage">
 
 <head>
-    <title>測驗結果</title>
+    <title data-i18n="resultsTitle">測驗結果｜情感缺失父母心理測驗</title>
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" data-i18n-content="resultsDescription" content="查看你選的描述，與書中四種情感缺失父母類型的相近程度。僅供自我探索，不是心理診斷。">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:site_name" content="情感缺失父母心理測驗">
+    <meta property="og:title" content="測驗結果｜情感缺失父母心理測驗">
+    <meta property="og:description" content="查看你選的描述，與書中四種情感缺失父母類型的相近程度。僅供自我探索，不是心理診斷。">
+
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;300;400;500;700;900&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
         rel="stylesheet">
 
     <!-- Bootstrap CSS -->
@@ -18,6 +27,8 @@
 
     <link rel="stylesheet" href="css/normalize.css">
     <link rel="stylesheet" href="css/style.css">
+
+    <script src="js/i18n.js"></script>
 
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E1GE05HKHY"></script>
@@ -33,123 +44,52 @@
 
 <body>
     <nav class="navbar navbar-expand-sm navbar-light bg-light navCustom container">
-        <a class="navbar-brand navCustom__logo" href="javascript:void(0)" onclick="removeLs()"><img src="img/logo.png"
-                alt="logo"></a>
-        <button class="navbar-toggler d-lg-none" type="button" data-toggle="collapse" data-target="#collapsibleNavId"
-            aria-controls="collapsibleNavId" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="collapsibleNavId">
-            <ul class="navbar-nav ml-auto mt-2 mt-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" href="index.html">首頁</a>
-                </li>
-
-            </ul>
-
-        </div>
+        <a class="navbar-brand navCustom__logo" href="index.html"><img src="img/logo.png"
+                alt="Heart 首頁" data-i18n-alt="logoAlt" width="306" height="68"></a>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="index.html" data-i18n="home">首頁</a>
+            </li>
+        </ul>
+        <button type="button" class="langToggle" id="langToggle" hidden></button>
     </nav>
     <main class="mainCustom">
-        <div class="jumbotron bgImg bgImg__top2">
-            <h1 class="display-4 jumbotron__title ">測驗結果</h1>
+        <div class="jumbotron bgImg bgImg__top2 heroResults">
+            <h1 class="display-4 jumbotron__title" data-i18n="resultsHero">測驗結果</h1>
         </div>
 
+        <div class="container">
+            <noscript>
+                <p class="quizNotice">測驗結果需要 JavaScript 才能顯示，請在瀏覽器設定中開啟後重新整理頁面。</p>
+            </noscript>
 
-        <div class="styleChart">
-            <canvas id="chart"></canvas>
-        </div>
+            <section class="resultEmpty" id="resultEmpty" hidden>
+                <h2 class="content__title sectionTitle" data-i18n="emptyTitle">還沒有測驗結果</h2>
+                <p id="resultEmptyText"></p>
+                <a class="btn btnQuiz btnQuiz--dark" href="index.html#quiz" data-i18n="goToQuiz">前往測驗</a>
+            </section>
 
+            <!-- 內容由 js/results.js 依作答紀錄產生 -->
+            <div class="resultContent" id="resultContent" hidden>
+                <section aria-labelledby="resultHeadline">
+                    <h2 class="resultHeadline" id="resultHeadline"></h2>
+                    <p class="resultNote" id="resultNote"></p>
+                    <ol class="resultCards" id="resultCards"></ol>
+                </section>
 
-
-
-        <div class="sectionResults">
-            <div class="container">
-                <div class="row">
-                    <div class="col-sm-12 col-md-3">
-                        <div class="sectionResults__num">
-                            <div class="pie">
-                                <div class="pie__num">
-                                    <div class="pie__numInfo" id="neuroticism">0<span>%</span></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sectionResults__info">
-                            <h5 class="content__title display-5">
-                                神經質父母
-                            </h5>
-                            <p>
-                                強迫性目標導向、非常忙碌、無法克制想要把事情做到完美，同時嚴以待人。雖然很少花時間同理孩子，但全盤掌控並介入孩子的生活規劃。
-
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-sm-12 col-md-3">
-                        <div class="sectionResults__num">
-                            <div class="pie" id="js-Negative">
-                                <div class="pie__num">
-                                    <div class="pie__numInfo" id="negative">0<span>%</span></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sectionResults__info">
-                            <h5 class="content__title display-5">
-                                消極型父母
-                            </h5>
-                            <p>
-                                有著放任的心態，排斥處理引發不愉快的事情。他們看似較其他類型父母不具傷害性，但也會造成負面影響。他們總扮白臉，躲在強勢的另一半背後，會為了息事寧人睜一隻眼閉一隻眼，默許或忽視虐待發生。
-
-
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-sm-12 col-md-3">
-                        <div class="sectionResults__num">
-                            <div class="pie" id="js-Emotional">
-                                <div class="pie__num">
-                                    <div class="pie__numInfo" id="emotional">0<span>%</span></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sectionResults__info">
-                            <h5 class="content__title display-5">
-                                情緒化父母
-                            </h5>
-                            <p>
-                                受情緒和感覺驅使，在過分涉入和突然抽身間搖擺不定，不穩定和無法預料的狀況令人害怕。他們在焦慮時會手足無措，得靠他人幫忙穩定情緒。遇到一點不開心就像是世界末日，對他們來說，別人不是救命恩人，就是背棄者。
-
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-sm-12 col-md-3">
-                        <div class="sectionResults__num">
-                            <div class="pie" id="js-Indifferent">
-                                <div class="pie__num">
-                                    <div class="pie__numInfo" id="indifferent">0<span>%</span></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sectionResults__info">
-                            <h5 class="content__title display-5">
-                                冷漠型父母
-                            </h5>
-                            <p>
-                                他們的表現讓人懷疑為何當初會想要组家庭。不論輕微或嚴重，都不喜歡心靈親密感，也不喜歡孩子打擾；無法容忍他人需求，對此頤指氣使、大發雷霆，或是孤立自己完全不参與家庭生活。較輕微者會参與固定的家庭活動，但還是沒什麼互動，只想不受打擾做自己的事。
-
-
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
+                <section aria-labelledby="resultTraitsTitle">
+                    <h2 class="content__title sectionTitle" id="resultTraitsTitle" data-i18n="traitsTitle">你選的特徵</h2>
+                    <ul class="resultTraits" id="resultTraits"></ul>
+                </section>
             </div>
         </div>
-        <div class="bgImg bgImg__bottom mt-5">
+        <div class="bgImg bgImg__bottom photoBottom mt-5">
             <div class="container">
                 <div class="row justify-content-center">
-                    <p class="col-sm-12 col-md-9 pt-5 mt-5 text-white">
-                        本測驗目的為測出四種特質的程度，這些情感缺失父母都專注自我、不敏感體貼，因此無法提供孩子情感的滋養。<br>
-                        他們欠缺同理心，所以難以溝通，或是情感連結。他們害怕發自内心的真實情感，藉由控制他人感到自在。<br>
-                        他們會讓孩子覺得自己的内心被忽略、不被了解；所有人都得順著他們，跟他們在一起讓身邊的人感到精疲力竭。此外，他們也都無法建立雙向的人際互動。
+                    <p class="col-sm-12 col-md-9 pt-5 mt-5 text-white" data-i18n="closing">
+                        本測驗整理的是四種特質的相近程度，不代表你的父母一定如此。書中提到，這些情感缺失父母都專注自我、不敏感體貼，因此無法提供孩子情感的滋養。<br>
+                        書中也提到，他們欠缺同理心，所以難以溝通，或是情感連結。他們害怕發自內心的真實情感，藉由控制他人感到自在。<br>
+                        他們會讓孩子覺得自己的內心被忽略、不被了解；所有人都得順著他們，跟他們在一起讓身邊的人感到精疲力竭。此外，他們也都無法建立雙向的人際互動。
                     </p>
 
 
@@ -157,7 +97,7 @@
                 </div>
 
                 <div class="col text-center">
-                    <button type="button" onclick="removeLs()" class="btn btn-primary submitBtn">重新測驗</button>
+                    <button type="button" class="btn btnQuiz btnQuiz--light" id="retakeButton" data-i18n="retake" hidden>重新測驗</button>
                 </div>
 
             </div>
@@ -166,13 +106,22 @@
     </main>
     <footer>
         <div class="container">
+            <section class="helpLines" aria-labelledby="helpLinesTitle">
+                <h2 class="helpLines__title" id="helpLinesTitle" data-i18n="helpTitle">想找人聊聊的時候</h2>
+                <ul class="helpLines__list">
+                    <li><a href="tel:1925" data-i18n="help1925">1925 安心專線</a></li>
+                    <li><a href="tel:1995" data-i18n="help1995">1995 生命線</a></li>
+                    <li><a href="tel:1980" data-i18n="help1980">1980 張老師</a></li>
+                    <li><a href="tel:113" data-i18n="help113">113 保護專線</a></li>
+                </ul>
+            </section>
             <div class="row justify-content-center">
                 <div class="col-md-10 col-sm-12">
-                    <div class="text-center pt-4 pb-3">以上資訊與題目來源節錄《假性孤兒：他們不是不愛我，但我就是感受不到》，<I>
+                    <div class="text-center pt-4 pb-3" data-i18n="source">以上資訊與題目來源節錄《假性孤兒：他們不是不愛我，但我就是感受不到》，<i lang="en">
                             《Adult children of emotionally
                             immature
                             parents》
-                        </I>琳賽‧吉普森〈Lindsay C.
+                        </i>琳賽‧吉普森〈Lindsay C.
                         Gibson〉著。
                         如需要心理醫學診療方面資訊，請尋求專業醫師協助。本站目的為程式練習所用。</div>
                 </div>
@@ -181,43 +130,14 @@
 
         <!-- Copyright -->
         <div class="text-center p-3 ">
-            © 2021 Copyright: Robin He
+            © 2026 Copyright: Robin He
         </div>
         <!-- Copyright -->
     </footer>
 
-    <div id="background">
-
-        <div class="lds-facebook">
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-
-
-    </div>
-
-    <!-- Optional JavaScript -->
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    <!-- <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
-        integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
-        crossorigin="anonymous"></script> -->
-
-    <script src="https://code.jquery.com/jquery-3.6.0.js"
-        integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
-        integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
-        crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
-        integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
-        crossorigin="anonymous"></script>
-
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.min.js"></script>
-
+    <script src="js/quizData.js"></script>
+    <script src="js/storage.js"></script>
     <script src="js/results.js"></script>
-
 </body>
 
 </html>

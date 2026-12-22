@@ -1,0 +1,517 @@
+// index.html 與 results.html 專用樣式。
+// 兩頁的 <html> 都有 .quizPage；picTest.html 沒有，所以不受影響。
+@use "../base/variable" as *;
+
+$quizBarSpace: 12.5rem;
+
+.quizPage {
+  // 用鍵盤移動時，讓焦點停在底部固定列上方
+  scroll-padding-top: 1.5rem;
+  scroll-padding-bottom: $quizBarSpace;
+
+  body {
+    font-family: $font;
+    font-weight: 400;
+  }
+  img {
+    height: auto;
+  }
+  .navbar-light .navbar-nav .nav-link {
+    color: $color_5;
+    &:hover {
+      color: $color_3;
+    }
+  }
+  .navCustom a:focus-visible {
+    outline: 3px solid $color_3;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quizPage {
+    scroll-behavior: smooth;
+  }
+}
+
+// 語言切換
+.isTranslating body {
+  visibility: hidden;
+}
+.langToggle {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 0.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid $color_5;
+  border-radius: 22px;
+  background-color: $colorWhite;
+  color: $color_3;
+  font-size: 0.9rem;
+  &:hover {
+    background-color: $color_3;
+    color: $colorWhite;
+  }
+  &:focus-visible {
+    outline: 3px solid $color_3;
+    outline-offset: 2px;
+  }
+}
+// 英文標題較長，字級縮小才放得進照片區
+.quizPage:lang(en) .jumbotron__title {
+  font-size: 2rem;
+  line-height: 1.4;
+}
+// 標題會壓到窗戶的寬度，加上和手機版一樣的深色底；英文標題較長，範圍較大
+@mixin titleBacking {
+  border-bottom: none;
+  background-color: rgba(0, 0, 0, 0.596);
+}
+@media (max-width: 1199.98px) {
+  .quizPage .jumbotron__title {
+    @include titleBacking;
+  }
+}
+@media (max-width: 1359.98px) {
+  .quizPage:lang(en) .heroIndex .jumbotron__title {
+    @include titleBacking;
+  }
+}
+
+.sectionTitle {
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+
+// 按鈕
+.btnQuiz {
+  min-height: 44px;
+  padding: 9px 28px;
+  border: 2px solid $color_3;
+  border-radius: 25px;
+  font-weight: 500;
+  line-height: 1.4;
+  &:focus,
+  &:focus-visible {
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: 3px solid $color_3;
+    outline-offset: 3px;
+  }
+
+  &--dark {
+    background-color: $color_3;
+    color: $colorWhite;
+    &:hover {
+      background-color: $color_5;
+      border-color: $color_5;
+      color: $colorWhite;
+    }
+  }
+  &--outline {
+    background-color: $colorWhite;
+    border-color: $color_5;
+    color: $color_5;
+    &:hover {
+      background-color: $color_5;
+      color: $colorWhite;
+    }
+  }
+  // 放在深色照片上
+  &--light {
+    background-color: $colorWhite;
+    color: $color_3;
+    &:hover {
+      background-color: $color_2;
+      color: $color_3;
+    }
+    &:focus-visible {
+      outline-color: $colorWhite;
+      box-shadow: 0 0 0 3px $color_3;
+    }
+  }
+}
+
+// 照片區塊：形狀沿用 .bgImg，圖片換成縮小後的 WebP
+.heroIndex {
+  padding-bottom: 9rem;
+  background-image: url("bg/bg2.webp");
+  &__start {
+    margin-top: 0.75rem;
+  }
+}
+.heroResults {
+  background-image: url("bg/bg4.webp");
+}
+.photoBottom::before {
+  background-image: url("bg/bg5.webp");
+}
+// 用百分比定位，區塊變高時照片下緣才不會露出重複的圖
+@media (min-width: 577px) {
+  .photoBottom::before {
+    background-position: 0 75%;
+  }
+}
+.photoBottom {
+  // 斜角用固定高度，文字變長時才不會被切到
+  clip-path: polygon(50% 0, 100% 8rem, 100% 100%, 0 100%, 0 8rem);
+  padding-bottom: 3.5rem;
+  .container {
+    position: relative;
+  }
+  p {
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+}
+
+// 測驗
+.quizIntro {
+  max-width: 44rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+  p {
+    margin-bottom: 0;
+    color: $color_5;
+    line-height: 1.7;
+    text-align: left;
+  }
+}
+.quizSection {
+  scroll-margin-top: 1.5rem;
+}
+.quizNotice {
+  padding: 1rem 1.25rem;
+  border: 1px solid $color_5;
+  border-radius: 8px;
+}
+.quizGroup {
+  margin-bottom: 1.5rem;
+  &__panel {
+    height: 100%;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background-color: $color_4;
+  }
+  // 浮動後 legend 才會排在面板內距裡面
+  &__legend {
+    float: left;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    width: 100%;
+    margin-bottom: 0.75rem;
+    padding: 0 0.25rem;
+    line-height: 1.5;
+    + * {
+      clear: both;
+    }
+  }
+  &__title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: inherit;
+  }
+  &__hint {
+    color: $color_5;
+    font-size: 0.9rem;
+  }
+}
+.quizOption {
+  position: relative;
+  display: block;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__input {
+    position: absolute;
+    top: 13px;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    appearance: none;
+    border: 2px solid $color_5;
+    border-radius: 4px;
+    background: $colorWhite center / 14px no-repeat;
+    cursor: pointer;
+    &:focus {
+      outline: none;
+    }
+  }
+  &__text {
+    display: block;
+    min-height: 46px;
+    padding: 10px 12px 10px 44px;
+    border: 1px solid $color_2;
+    border-radius: 8px;
+    background-color: $colorWhite;
+    line-height: 1.5;
+  }
+
+  &:hover &__text {
+    border-color: $color_3;
+  }
+  &__input:checked {
+    border-color: $colorWhite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3.5 3.5L12 3.5' fill='none' stroke='%23030406' stroke-width='2.5'/%3E%3C/svg%3E");
+  }
+  &__input:checked + &__text {
+    border-color: $color_3;
+    background-color: $color_3;
+    color: $colorWhite;
+  }
+  &__input:focus-visible + &__text {
+    outline: 3px solid $color_5;
+    outline-offset: 2px;
+  }
+}
+.quizOption__input[type="radio"] {
+  border-radius: 50%;
+  &:checked {
+    background-image: radial-gradient(circle, $color_3 0 4px, transparent 5px);
+  }
+}
+// 「都不符合」是預設值，選取時不用黑底，避免看起來像已經作答
+.quizOption--none .quizOption__input:checked {
+  border-color: $color_5;
+  + .quizOption__text {
+    border-color: $color_5;
+    background-color: $colorWhite;
+    color: $color_3;
+  }
+}
+// input 要疊在卡片背景上面
+.quizOption__input {
+  z-index: 1;
+}
+// 高對比模式會移除背景，改回系統原生的核取方塊
+@media (forced-colors: active) {
+  .quizOption__input {
+    appearance: auto;
+  }
+}
+
+// 固定在畫面底部；離開表單範圍就跟著捲走，不會蓋住頁尾
+.quizBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  border-top: 1px solid $color_2;
+  background-color: $colorWhite;
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  &__message {
+    flex-basis: 100%;
+    margin: 0;
+    font-weight: 500;
+    &:empty {
+      margin-bottom: -0.5rem;
+    }
+  }
+  &__count {
+    margin: 0 auto 0 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// 結果
+.resultEmpty {
+  padding: 1rem 0 2rem;
+  text-align: center;
+  p {
+    max-width: 32rem;
+    margin: 0 auto 1.5rem;
+    line-height: 1.7;
+  }
+}
+.resultContent {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+.resultHeadline {
+  margin-bottom: 0.75rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+.resultNote {
+  margin-bottom: 2rem;
+  color: $color_5;
+  line-height: 1.7;
+}
+.resultCards {
+  margin: 0 0 3rem;
+  padding: 0;
+  list-style: none;
+}
+.resultCard {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid $color_2;
+  border-radius: 8px;
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  &__name {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  &__percent {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  &__track {
+    height: 14px;
+    margin: 0.5rem 0;
+    border: 1px solid $color_5;
+  }
+  &__bar {
+    height: 100%;
+    background-color: $color_5;
+  }
+  &__matched {
+    margin-bottom: 0.75rem;
+    color: $color_5;
+    font-size: 0.9rem;
+  }
+  &__description {
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  &--top {
+    border-color: $color_3;
+    background-color: $color_3;
+    color: $colorWhite;
+  }
+  &--top &__track {
+    border-color: $colorWhite;
+  }
+  &--top &__bar {
+    background-color: $colorWhite;
+  }
+  &--top &__matched {
+    color: $color_2;
+  }
+}
+@media (forced-colors: active) {
+  .resultCard__bar {
+    background-color: CanvasText;
+  }
+}
+.resultTraits {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  &__item {
+    padding: 0.25rem 0;
+    line-height: 1.6;
+  }
+}
+
+// 頁尾的求助專線
+.helpLines {
+  padding-top: 1.5rem;
+  color: $colorWhite;
+  font-size: 0.9rem;
+  text-align: center;
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-block;
+    padding: 12px 4px;
+    color: $colorWhite;
+    text-decoration: underline;
+    &:focus-visible {
+      outline: 2px solid $colorWhite;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .resultTraits {
+    columns: 2;
+    column-gap: 2rem;
+    &__item {
+      break-inside: avoid;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .quizPage:lang(en) .jumbotron__title {
+    font-size: 1.5rem;
+  }
+  .resultHeadline {
+    font-size: 1.6rem;
+  }
+  .resultCard {
+    padding: 1rem;
+  }
+  .photoBottom {
+    clip-path: polygon(50% 0, 100% 10rem, 100% 100%, 0 100%, 0 10rem);
+  }
+  // 斜切角度在窄螢幕較陡，文字往下移才不會超出照片
+  .photoBottom p {
+    margin-top: 6rem !important; // 覆寫 Bootstrap 的 .mt-5
+  }
+  .helpLines__list {
+    max-width: 18rem;
+    margin: 0 auto;
+  }
+  .quizBar .btnQuiz {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+// 平板寬度時，圓形照片往左移，避免壓到右側文字
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .quizPage .bgBlock__round {
+    left: 50px;
+  }
+}
+
+// 極窄螢幕標題會多折一行，照片加高才不會切到按鈕
+@media (max-width: 359.98px) {
+  .heroIndex {
+    padding-bottom: 13rem;
+  }
+  // 讓英文按鈕也能排在同一列，底部列才不會蓋住選項
+  .quizBar .btnQuiz {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}

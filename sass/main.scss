@@ -1,5 +1,3 @@
-@import "base/mixin";
-@import "base/variable";
-
-@import "component/style";
-@import "base/mobile";
+@use "component/style";
+@use "base/mobile";
+@use "component/quiz";

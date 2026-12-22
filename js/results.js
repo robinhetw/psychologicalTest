@@ -1,69 +1,131 @@
-function removeLs() {
-  localStorage.clear();
-  window.open("index.html", "_self");
-}
+// 測驗結果頁
+(function () {
+  const contentElement = document.getElementById("resultContent");
+  const emptyElement = document.getElementById("resultEmpty");
+  const emptyTextElement = document.getElementById("resultEmptyText");
+  const headlineElement = document.getElementById("resultHeadline");
+  const noteElement = document.getElementById("resultNote");
+  const cardsElement = document.getElementById("resultCards");
+  const traitsElement = document.getElementById("resultTraits");
+  const retakeButton = document.getElementById("retakeButton");
 
-$(window).ready(function () {
-  $("#background").delay(1500).fadeOut(1000);
-  $(".lds-facebook").delay(1500).fadeOut(1000);
-});
+  const questions = quizData.questions;
 
-window.onload = function () {
-  let answerEmotional = localStorage.getItem("newEmotional");
-  let answerNeuroticism = localStorage.getItem("newNeuroticism");
-  let answerNegative = localStorage.getItem("newNegative");
-  let answerIndifferent = localStorage.getItem("newIndifferent");
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
 
-  let answerRoundEmotional = localStorage.getItem("RoundNewEmotional");
-  let answerRoundNeuroticism = localStorage.getItem("RoundNewNeuroticism");
-  let answerRoundNegative = localStorage.getItem("RoundNewNegative");
-  let answerRoundIndifferent = localStorage.getItem("RoundNewIndifferent");
+  // 各類型的百分比，由高到低；同分時維持題庫裡的類型順序
+  function scoreTypes(ids) {
+    return quizData.types
+      .map((type) => {
+        const items = questions.filter((q) => q.types.includes(type.key));
+        const matched = items.filter((q) => ids.includes(q.id)).length;
+        return {
+          ...type,
+          matched,
+          total: items.length,
+          percent: Math.round((matched / items.length) * 100),
+        };
+      })
+      .sort((a, b) => b.percent - a.percent);
+  }
 
-  console.log(answerEmotional);
-  console.log(answerNeuroticism);
-  console.log(answerNegative);
-  console.log(answerIndifferent);
+  function createCard(score, isTop) {
+    const card = createElement(
+      "li",
+      isTop ? "resultCard resultCard--top" : "resultCard"
+    );
 
-  console.log(answerRoundEmotional);
-  console.log(answerRoundNeuroticism);
-  console.log(answerRoundNegative);
-  console.log(answerRoundIndifferent);
+    const header = createElement("div", "resultCard__header");
+    header.append(
+      createElement("h3", "resultCard__name", i18n.pick(score, "name")),
+      createElement("p", "resultCard__percent", score.percent + "%")
+    );
 
-  $("#neuroticism").html(answerNeuroticism + "<span>%</span>");
-  $("#negative").html(answerNegative + "<span>%</span>");
-  $("#emotional").html(answerEmotional + "<span>%</span>");
-  $("#indifferent").html(answerIndifferent + "<span>%</span>");
+    // 長條只是把上面的數字畫出來，不需要讓螢幕閱讀器重複念
+    const track = createElement("div", "resultCard__track");
+    track.setAttribute("aria-hidden", "true");
+    const bar = createElement("div", "resultCard__bar");
+    bar.style.width = score.percent + "%";
+    track.append(bar);
 
-  var ctx = document.getElementById("chart").getContext("2d");
+    card.append(
+      header,
+      track,
+      createElement(
+        "p",
+        "resultCard__matched",
+        i18n.t("matched", score.matched, score.total)
+      ),
+      createElement(
+        "p",
+        "resultCard__description",
+        i18n.pick(score, "description")
+      )
+    );
+    return card;
+  }
 
-  var chart = new Chart(ctx, {
-    type: "bar",
-    data: {
-      labels: ["神經質", "消極型", "情緒化", "冷漠型"],
-      datasets: [
-        {
-          label: "# 百分比",
-          data: [
-            answerNeuroticism,
-            answerNegative,
-            answerEmotional,
-            answerIndifferent,
-          ],
-          backgroundColor: [
-            "rgba(134,142,150, 0.2)",
-            "rgba(73, 80, 87, 0.2)",
-            "rgba(52, 58, 64, 0.2)",
-            "rgba(33, 37, 41, 0.2)",
-          ],
-          borderColor: [
-            "rgba(134,142,150,1)",
-            "rgba(73, 80, 87, 1)",
-            "rgba(52, 58, 64, 1)",
-            "rgba(33, 37, 41, 1)",
-          ],
-          borderWidth: 1,
-        },
-      ],
-    },
+  function renderResult(ids) {
+    const scores = scoreTypes(ids);
+    const highest = scores[0].percent;
+    const top = scores.filter((score) => score.percent === highest);
+    const allTied = top.length === scores.length;
+
+    headlineElement.textContent = allTied
+      ? i18n.t("allTied", highest)
+      : i18n.t(
+          "closest",
+          top.map((score) => i18n.pick(score, "shortName")),
+          highest
+        );
+    noteElement.textContent = i18n.t("resultNote", ids.length);
+
+    cardsElement.replaceChildren(
+      ...scores.map((score) =>
+        createCard(score, !allTied && score.percent === highest)
+      )
+    );
+    traitsElement.replaceChildren(
+      ...questions
+        .filter((question) => ids.includes(question.id))
+        .map((question) =>
+          createElement(
+            "li",
+            "resultTraits__item",
+            i18n.pick(question, "text")
+          )
+        )
+    );
+  }
+
+  function render() {
+    const { available, ids } = selectionStore.load();
+    const hasResult = ids.length > 0;
+
+    contentElement.hidden = !hasResult;
+    retakeButton.hidden = !hasResult;
+    emptyElement.hidden = hasResult;
+
+    if (hasResult) {
+      renderResult(ids);
+    } else {
+      emptyTextElement.textContent = i18n.t(
+        available ? "noResult" : "cannotLoad"
+      );
+    }
+  }
+
+  retakeButton.addEventListener("click", () => {
+    selectionStore.clear();
+    window.location.href = "index.html#quiz";
   });
-};
+
+  // 從快取返回這一頁時也重新讀取，避免顯示已清除的結果
+  window.addEventListener("pageshow", render);
+  i18n.onChange(render);
+})();
